@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stellar-payment-net"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reconcile signed flows for successful direct payments by asset and account in units of 10^-7."
 readme = "README.md"
 requires-python = ">=3.11"

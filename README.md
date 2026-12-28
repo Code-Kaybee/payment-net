@@ -18,6 +18,17 @@ The last command should produce no differences. Use a fresh filename for each ca
 
 Use `--mainnet` for read-only access to the public Stellar network. Without a network option the command reads stdin. Snapshots do not record the network, so keep the network name in your filename.
 
+## Trace one account through a sample
+
+```sh
+stellar-payment-net --account B < example.json
+stellar-payment-net --account M1 --muxed < workflow.json
+```
+
+The first example credits B with 10,000,001 integer units of XLM (1.0000001 XLM). Entries preserve input order and include the operation ID when supplied. The net for each asset equals the sum of its signed entries. A self-transfer produces one zero entry. Failed transactions and non-payment operations are excluded.
+
+The account filter runs locally after retrieval. It only covers the supplied snapshot or selected network pages. For an account history, supply that account’s Horizon payments export on stdin. An empty result means there were no matches in the sample. With `--muxed`, use the exact muxed identifier when present.
+
 ## Python integration
 
 ```python

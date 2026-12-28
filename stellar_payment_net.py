@@ -64,6 +64,20 @@ def unique(rows):
         yield record
 
 
+def participants(row, muxed):
+    return tuple(
+        (row.get(k + "_muxed") if muxed else None) or row[k] for k in ("from", "to")
+    )
+
+
+def asset(row):
+    return (
+        "XLM"
+        if row["asset_type"] == "native"
+        else row["asset_code"] + ":" + row["asset_issuer"]
+    )
+
+
 def analyze(data, muxed=False):
     rows = records(data)
     flows = {}
@@ -74,17 +88,43 @@ def analyze(data, muxed=False):
         if row["type"] != "payment" or not row["transaction_successful"]:
             skipped += 1
             continue
-        key = (
-            "XLM"
-            if row["asset_type"] == "native"
-            else row["asset_code"] + ":" + row["asset_issuer"]
-        )
+        key = asset(row)
         balances = flows.setdefault(key, {})
         amount = units(row["amount"])
-        for field, sign in [("from", -1), ("to", 1)]:
-            account = (row.get(field + "_muxed") if muxed else None) or row[field]
+        for account, sign in zip(participants(row, muxed), (-1, 1), strict=True):
             balances[account] = balances.get(account, 0) + sign * amount
     return {"flows": flows, "skipped": skipped}
+
+
+def statement(data, account, muxed=False):
+    """Return payment deltas for one exact identifier within the supplied window."""
+    if not isinstance(account, str) or not account.strip():
+        raise ValueError("expected an account identifier")
+    assets = {}
+    entries = []
+    for row in unique(records(data)):
+        if row["type"] != "payment":
+            continue
+        if type(row["transaction_successful"]) is not bool:
+            raise ValueError("expected boolean transaction status")
+        if not row["transaction_successful"]:
+            continue
+        sender, recipient = participants(row, muxed)
+        if account not in (sender, recipient):
+            continue
+        key = asset(row)
+        amount = units(row["amount"])
+        delta = amount * ((recipient == account) - (sender == account))
+        assets[key] = assets.get(key, 0) + delta
+        entries.append(
+            {
+                "id": row.get("id"),
+                "asset": key,
+                "delta": delta,
+                "counterparty": sender if recipient == account else recipient,
+            }
+        )
+    return {"account": account, "net": assets, "entries": entries}
 
 
 def fetch(url):
@@ -94,7 +134,7 @@ def fetch(url):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", action="version", version="%(prog)s 0.1.0")
+    parser.add_argument("--version", action="version", version="%(prog)s 0.2.0")
     parser.add_argument(
         "--save-input", metavar="PATH", help="write replayable input JSON to a new file"
     )
@@ -120,6 +160,10 @@ def main():
         default=None,
         help="fetch 1 to 20 Horizon pages of up to 100 records each",
     )
+    parser.add_argument(
+        "--account",
+        help="show one account's entries and net amounts within this sample",
+    )
     args = parser.parse_args()
     if args.pages is not None and (
         not (args.testnet or args.mainnet) or not 1 <= args.pages <= 20
@@ -136,7 +180,11 @@ def main():
             if args.testnet or args.mainnet
             else json.load(sys.stdin)
         )
-        result = analyze(data, muxed=args.muxed)
+        result = (
+            statement(data, args.account, args.muxed)
+            if args.account is not None
+            else analyze(data, muxed=args.muxed)
+        )
 
         output = json.dumps(result, indent=2, sort_keys=True)
         if args.save_input:
