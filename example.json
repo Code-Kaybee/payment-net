@@ -1,0 +1,17 @@
+{
+  "_embedded": {
+    "records": [
+      {
+        "type": "payment",
+        "transaction_successful": true,
+        "asset_type": "native",
+        "from": "A",
+        "to": "B",
+        "amount": "1.0000001"
+      },
+      {
+        "type": "create_account"
+      }
+    ]
+  }
+}
