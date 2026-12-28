@@ -2,6 +2,18 @@
 
 Reconcile signed flows for successful direct payments by asset and account in units of 10^-7. Other operations are counted as skipped. This is a partial flow report and excludes fees.
 
+## Reconcile a payment account
+
+[Try the interactive demo](https://orbitanchorlab.github.io/.github/#demo/payment-net) · [Contributor task](https://github.com/OrbitAnchorLab/payment-net/issues/1)
+
+Select SHOP. Two successful payments leave a net credit of 2.5 XLM (25,000,000 units). The failed payment is excluded.
+
+Choose **Download JSON** in the demo. From this repository, run the following with the downloaded file in your current directory. This example uses synthetic records and requires only Python 3.11 or newer.
+
+```sh
+python3 report.py --account SHOP < payment-net-demo.snapshot.json
+```
+
 ## Install the preview
 
 From a source checkout on Python 3.11 or newer, run these commands in a virtual environment. The installed command has no runtime dependencies beyond Python.
