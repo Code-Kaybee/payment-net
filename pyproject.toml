@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stellar-payment-net"
+version = "0.1.0"
+description = "Reconcile signed flows for successful direct payments by asset and account in units of 10^-7."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.scripts]
+stellar-payment-net = "stellar_payment_net:main"
+
+[project.urls]
+Repository = "https://github.com/OrbitAnchorLab/payment-net"
+Issues = "https://github.com/OrbitAnchorLab/payment-net/issues"
+
+[tool.setuptools]
+py-modules = ["stellar_payment_net"]
