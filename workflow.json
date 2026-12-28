@@ -1,0 +1,24 @@
+{
+  "_embedded": {
+    "records": [
+      {
+        "type": "payment",
+        "transaction_successful": true,
+        "asset_type": "native",
+        "from": "A",
+        "to": "B",
+        "amount": "1.0000001",
+        "to_muxed": "M1"
+      },
+      {
+        "type": "payment",
+        "transaction_successful": true,
+        "asset_type": "native",
+        "from": "A",
+        "to": "B",
+        "amount": "2",
+        "to_muxed": "M2"
+      }
+    ]
+  }
+}
